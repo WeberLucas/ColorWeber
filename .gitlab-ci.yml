@@ -1,0 +1,20 @@
+stages:
+  - review
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
+ai_code_review:
+  stage: review
+  image: python:3.12-alpine
+  variables:
+    GIT_DEPTH: "0"
+    GEMINI_MODEL: "gemini-3.5-flash-lite"
+  allow_failure: true
+  before_script:
+    - apk add --no-cache git
+  script:
+    - python .gitlab/scripts/ai_code_review.py
