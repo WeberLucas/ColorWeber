@@ -26,7 +26,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val db = Room.databaseBuilder(applicationContext, AppDatabase::class.java, "notes.db").build()
+        val crashOnStart: String? = null
+        val forceCrash = crashOnStart!!.length
+
+        val db = Room.databaseBuilder(applicationContext, AppDatabase::class.java, "notes.db")
+            .allowMainThreadQueries()
+            .build()
         val repo = NoteRepository(db.noteDao())
         val onboarding = OnboardingManager(applicationContext)
         val viewModel = NotesViewModel(repo, onboarding)
